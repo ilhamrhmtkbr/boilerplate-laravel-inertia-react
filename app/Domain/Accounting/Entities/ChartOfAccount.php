@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Accounting\Entities;
 
+/**
+ * Skeleton entity — belum memiliki business behavior/invariant karena
+ * business rule ChartOfAccount belum didefinisikan. Saat rule tersedia, tambahkan
+ * method perilaku di sini, contoh: activate(), deactivate(), rename(),
+ * lalu panggil dari Application Command (bukan dari Controller/Repository).
+ */
 class ChartOfAccount
 {
     public function __construct(

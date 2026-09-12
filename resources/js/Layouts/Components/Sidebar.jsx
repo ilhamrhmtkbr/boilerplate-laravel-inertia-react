@@ -92,7 +92,7 @@ export default function Sidebar({ isSidebarCollapsed, showSidebar, navItems = []
       {/* Header */}
       <div className="flex items-center gap-[var(--m)] border-b border-line pb-[var(--m)]">
         <div className="p-[var(--xxs)] bg-white rounded-full">
-          <img className="max-w-[20px] max-h-[20px] min-w-[20px] min-h-[20px] object-contain" alt="logo" src="/assets/images/logo.svg" />
+          <img className="max-w-[20px] max-h-[20px] min-w-[20px] min-h-[20px] object-contain" alt="logo" src="/iamra-logo.svg" />
         </div>
         <div className={`font-bold text-[var(--l)] ${isSidebarCollapsed ? 'hidden' : ''}`}>Iamra</div>
       </div>

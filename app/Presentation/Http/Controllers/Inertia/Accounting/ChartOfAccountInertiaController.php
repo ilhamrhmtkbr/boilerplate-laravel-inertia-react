@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Controllers\Inertia\Accounting;
 
-use App\Application\Accounting\ChartOfAccount\Actions\GetChartOfAccountListAction;
-use App\Application\Accounting\ChartOfAccount\Actions\GetChartOfAccountByIdAction;
-use App\Application\Accounting\ChartOfAccount\Actions\CreateChartOfAccountAction;
-use App\Application\Accounting\ChartOfAccount\Actions\UpdateChartOfAccountAction;
-use App\Application\Accounting\ChartOfAccount\Actions\DeleteChartOfAccountAction;
+use App\Application\Accounting\ChartOfAccount\Queries\GetChartOfAccountListQuery;
+use App\Application\Accounting\ChartOfAccount\Queries\GetChartOfAccountByIdQuery;
+use App\Application\Accounting\ChartOfAccount\Commands\CreateChartOfAccountAction;
+use App\Application\Accounting\ChartOfAccount\Commands\UpdateChartOfAccountAction;
+use App\Application\Accounting\ChartOfAccount\Commands\DeleteChartOfAccountAction;
 use App\Application\Accounting\ChartOfAccount\DTOs\ChartOfAccountDTO;
 use App\Infrastructure\Accounting\Exports\ChartOfAccountExport;
 use App\Presentation\Http\Requests\Accounting\StoreChartOfAccountRequest;
@@ -27,8 +27,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class ChartOfAccountInertiaController
 {
     public function __construct(
-        private readonly GetChartOfAccountListAction  $getListAction,
-        private readonly GetChartOfAccountByIdAction  $getByIdAction,
+        private readonly GetChartOfAccountListQuery   $getListQuery,
+        private readonly GetChartOfAccountByIdQuery   $getByIdQuery,
         private readonly CreateChartOfAccountAction   $createAction,
         private readonly UpdateChartOfAccountAction   $updateAction,
         private readonly DeleteChartOfAccountAction   $deleteAction,
@@ -39,7 +39,7 @@ class ChartOfAccountInertiaController
     {
         $filters  = $request->only(['search', 'sort', 'order', 'page']);
         $perPage  = (int) $request->get('per_page', 15);
-        $paginated = ($this->getListAction)($filters, $perPage);
+        $paginated = ($this->getListQuery)($filters, $perPage);
 
         return Inertia::render('Accounting/ChartOfAccount/Index', [
             'items'   => new ChartOfAccountCollection($paginated),
@@ -69,7 +69,7 @@ class ChartOfAccountInertiaController
     /** SHOW — Accounting/ChartOfAccount/Show.jsx */
     public function show(int $id): InertiaResponse
     {
-        $entity = ($this->getByIdAction)($id);
+        $entity = ($this->getByIdQuery)($id);
         return Inertia::render('Accounting/ChartOfAccount/Show', [
             'chartOfAccount' => new ChartOfAccountResource($entity),
         ]);
@@ -78,7 +78,7 @@ class ChartOfAccountInertiaController
     /** EDIT — Accounting/ChartOfAccount/Edit.jsx */
     public function edit(int $id): InertiaResponse
     {
-        $entity = ($this->getByIdAction)($id);
+        $entity = ($this->getByIdQuery)($id);
         return Inertia::render('Accounting/ChartOfAccount/Edit', [
             'chartOfAccount' => new ChartOfAccountResource($entity),
         ]);
@@ -113,7 +113,7 @@ class ChartOfAccountInertiaController
     /** DOWNLOAD PDF — single entity detail */
     public function downloadPdf(int $id): Response
     {
-        $entity = ($this->getByIdAction)($id);
+        $entity = ($this->getByIdQuery)($id);
         return Pdf::loadView('pdf.accounting.chart_of_accounts-detail', [
             'entity' => $entity,
             'title'  => 'Chart Of Accounts Report',
@@ -123,7 +123,7 @@ class ChartOfAccountInertiaController
     /** EXPORT PDF — paginated list */
     public function exportPdf(Request $request): Response
     {
-        $data = ($this->getListAction)($request->only(['search']), 9999);
+        $data = ($this->getListQuery)($request->only(['search']), 9999);
         return Pdf::loadView('pdf.accounting.chart_of_accounts-list', [
             'items' => $data->items(),
             'title' => 'Chart Of Accounts List',

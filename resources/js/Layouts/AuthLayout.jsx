@@ -14,7 +14,7 @@ export default function AuthLayout({ title = 'ERP System', subtitle = '', childr
         {/* Brand */}
         <div className="text-center grid gap-[var(--xs)]">
           <img
-            src="/assets/images/logo.svg"
+            src="/images/logo.svg"
             alt="Logo"
             className="w-12 h-12 mx-auto"
             onError={e => { e.target.style.display = 'none' }}

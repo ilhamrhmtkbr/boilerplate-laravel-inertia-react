@@ -8,9 +8,6 @@ export const navItems = [
 
   { type: "sublinks", svg: "accounting", text: "Accounting", links: [
     { href: '/accounting/chart-of-accounts', svg: 'chart-of-accounts', text: 'Chart Of Accounts' },
-    { href: '/accounting/general-ledgers', svg: 'general-ledgers', text: 'General Ledgers' },
-    { href: '/accounting/trial-balances', svg: 'trial-balances', text: 'Trial Balances' },
-    { href: '/accounting/closing-entries', svg: 'closing-entries', text: 'Closing Entries' },
   ]},
 
 ]

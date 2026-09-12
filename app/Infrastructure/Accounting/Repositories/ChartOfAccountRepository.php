@@ -5,46 +5,17 @@ declare(strict_types=1);
 namespace App\Infrastructure\Accounting\Repositories;
 
 use App\Domain\Accounting\Entities\ChartOfAccount as ChartOfAccountEntity;
+use App\Domain\Accounting\Exceptions\ChartOfAccountNotFoundException;
 use App\Domain\Accounting\Repositories\Contracts\ChartOfAccountRepositoryInterface;
 use App\Infrastructure\Accounting\Eloquent\ChartOfAccount as ChartOfAccountModel;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Pagination\LengthAwarePaginator;
 
+/** Write-side / aggregate-loading implementation. Untuk list & search lihat ChartOfAccountQueryRepository. */
 class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
 {
     public function __construct(
         private readonly ChartOfAccountModel $model,
     ) {}
-
-    public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator
-    {
-        $query = $this->model->newQuery();
-
-        if (!empty($filters['search'])) {
-            $query->where('name', 'like', '%' . $filters['search'] . '%');
-        }
-
-        if (!empty($filters['sort']) && !empty($filters['order'])) {
-            $allowed = ['id', 'name', 'created_at'];
-            $sort    = in_array($filters['sort'], $allowed, true) ? $filters['sort'] : 'created_at';
-            $order   = strtolower($filters['order']) === 'asc' ? 'asc' : 'desc';
-            $query->orderBy($sort, $order);
-        } else {
-            $query->latest();
-        }
-
-        return $query->paginate(
-            perPage:  $perPage,
-            columns:  ['*'],
-            pageName: 'page',
-            page:     $filters['page'] ?? null,
-        );
-    }
-
-    public function findAll(array $filters = []): array
-    {
-        return $this->model->newQuery()->get()->all();
-    }
 
     public function findById(int $id): ?ChartOfAccountEntity
     {
@@ -57,7 +28,7 @@ class ChartOfAccountRepository implements ChartOfAccountRepositoryInterface
         try {
             $record = $this->model->findOrFail($id);
         } catch (ModelNotFoundException $e) {
-            throw new \DomainException("ChartOfAccount with ID {$id} not found.", 404, $e);
+            throw ChartOfAccountNotFoundException::withId($id);
         }
         return $this->toEntity($record);
     }

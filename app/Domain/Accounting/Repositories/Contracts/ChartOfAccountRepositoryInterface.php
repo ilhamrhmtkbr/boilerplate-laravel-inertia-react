@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Domain\Accounting\Repositories\Contracts;
 
 use App\Domain\Accounting\Entities\ChartOfAccount;
-use Illuminate\Pagination\LengthAwarePaginator;
 
+/**
+ * Write-side / aggregate-loading contract.
+ * Dipakai oleh Command (Create/Update/Delete) dan oleh use case yang
+ * butuh satu entity utuh (mis. Show/Edit). Untuk list/pagination lihat
+ * ChartOfAccountQueryRepositoryInterface — read path tidak lewat sini.
+ */
 interface ChartOfAccountRepositoryInterface
 {
-    public function paginate(array $filters = [], int $perPage = 15): LengthAwarePaginator;
-    public function findAll(array $filters = []): array;
     public function findById(int $id): ?ChartOfAccount;
     public function findOrFail(int $id): ChartOfAccount;
     public function create(array $data): ChartOfAccount;

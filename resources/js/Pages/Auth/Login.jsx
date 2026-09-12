@@ -117,7 +117,7 @@ export default function Login({ flash = {} }) {
               Remember me
             </label>
             <a
-              // href={route('auth.forgot-password')}
+              href={route('auth.forgot-password')}
               className="text-[length:var(--s)] text-primary hover:underline"
             >
               Forgot password?
@@ -145,9 +145,7 @@ export default function Login({ flash = {} }) {
 
           <p className="text-center text-[length:var(--s)] text-link">
             Don&apos;t have an account?{' '}
-            <a
-                // href={route('auth.register')}
-               className="text-primary hover:underline font-medium">
+            <a href={route('auth.register')} className="text-primary hover:underline font-medium">
               Sign Up
             </a>
           </p>
