@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useForm }             from '@inertiajs/react'
+import { router, useForm }     from '@inertiajs/react'
 import AuthLayout from '@/Layouts/AuthLayout'
 import FormField  from '@/Components/common/FormField'
 import Button     from '@/Components/common/Button'
@@ -16,37 +16,23 @@ export default function Login({ flash = {} }) {
 
   // ── Google One Tap ───────────────────────────────────────────────
   const [googleLoading, setGoogleLoading] = useState(false)
-  const {
-    data: googleData,
-    setData: setGoogleData,
-    post: googlePost,
-  } = useForm({ id_token: '', recaptcha_token: '' })
-
   useEffect(() => {
     initGoogleSignIn('google-btn', async (idToken) => {
       setGoogleLoading(true)
-      try {
-        const rcToken = await getRecaptchaToken('login_google')
-        // Perlu set dua field sekaligus — gunakan callback form
-        googlePost(route('auth.login.google'), {
-          data: { id_token: idToken, recaptcha_token: rcToken },
-          onError: (errors) => {
-            setToast({
-              show:    true,
-              message: errors?.id_token ?? errors?.recaptcha_token ?? 'Google login failed.',
-              type:    'danger',
-            })
-            setTimeout(() => setToast(t => ({ ...t, show: false })), 4000)
-          },
-        })
-      } finally {
-        setGoogleLoading(false)
-      }
+      const rcToken = await getRecaptchaToken('login_google')
+      router.post(route('login.google'), { id_token: idToken, recaptcha_token: rcToken }, {
+        onError: (errs) => setToast({
+          show: true,
+          message: errs.general ?? errs.email ?? errs.id_token ?? errs.recaptcha_token ?? 'Google login failed.',
+          type: 'danger',
+        }),
+        onFinish: () => setGoogleLoading(false),
+      })
     })
   }, [])
 
   // ── Email / Password ─────────────────────────────────────────────
-  const { data, setData, post, processing, errors } = useForm({
+  const { data, setData, post, processing, errors, transform } = useForm({
     email:           '',
     password:        '',
     remember:        false,
@@ -55,14 +41,20 @@ export default function Login({ flash = {} }) {
   const [showPassword, setShowPassword] = useState(false)
   const [toast,        setToast]        = useState({ show: false, message: '', type: 'danger' })
 
+  // Pesan dari redirect, misalnya setelah reset password.
+  useEffect(() => {
+    if (flash?.success) setToast({ show: true, message: flash.success, type: 'success' })
+  }, [flash])
+
   const submit = async () => {
     const token = await getRecaptchaToken('login')
-    setData('recaptcha_token', token)
-    post(route('auth.login'), {
+    // setData baru berlaku di render berikutnya, jadi token disisipkan saat kirim.
+    transform((values) => ({ ...values, recaptcha_token: token }))
+    post(route('login.store'), {
       onError: (errs) => {
         setToast({
           show:    true,
-          message: errs?.email ?? errs?.password ?? errs?.recaptcha_token ?? 'Login failed.',
+          message: errs?.general ?? errs?.email ?? errs?.password ?? errs?.recaptcha_token ?? 'Login failed.',
           type:    'danger',
         })
         setTimeout(() => setToast(t => ({ ...t, show: false })), 4000)
@@ -117,7 +109,7 @@ export default function Login({ flash = {} }) {
               Remember me
             </label>
             <a
-              href={route('auth.forgot-password')}
+              href={route('password.request')}
               className="text-[length:var(--s)] text-primary hover:underline"
             >
               Forgot password?
@@ -145,7 +137,7 @@ export default function Login({ flash = {} }) {
 
           <p className="text-center text-[length:var(--s)] text-link">
             Don&apos;t have an account?{' '}
-            <a href={route('auth.register')} className="text-primary hover:underline font-medium">
+            <a href={route('register')} className="text-primary hover:underline font-medium">
               Sign Up
             </a>
           </p>

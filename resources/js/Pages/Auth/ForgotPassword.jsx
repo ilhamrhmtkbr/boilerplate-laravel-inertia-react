@@ -12,7 +12,7 @@ export default function ForgotPassword({ status = '' }) {
     loadRecaptcha().then(() => setRecaptchaReady(true))
   }, [])
 
-  const { data, setData, post, processing, errors } = useForm({
+  const { data, setData, post, processing, errors, transform } = useForm({
     email:           '',
     recaptcha_token: '',
   })
@@ -21,8 +21,9 @@ export default function ForgotPassword({ status = '' }) {
 
   const submit = async () => {
     const token = await getRecaptchaToken('forgot_password')
-    setData('recaptcha_token', token)
-    post(route('auth.forgot-password'), {
+    // setData baru berlaku di render berikutnya, jadi token disisipkan saat kirim.
+    transform((values) => ({ ...values, recaptcha_token: token }))
+    post(route('password.email'), {
       onSuccess: () => {
         setSent(true)
         setToast({ show: true, message: 'Reset link sent! Check your email.', type: 'success' })
@@ -31,7 +32,7 @@ export default function ForgotPassword({ status = '' }) {
       onError: (errs) => {
         setToast({
           show:    true,
-          message: errs?.email ?? errs?.recaptcha_token ?? 'Failed to send reset link.',
+          message: errs?.general ?? errs?.email ?? errs?.recaptcha_token ?? 'Failed to send reset link.',
           type:    'danger',
         })
         setTimeout(() => setToast(t => ({ ...t, show: false })), 4000)

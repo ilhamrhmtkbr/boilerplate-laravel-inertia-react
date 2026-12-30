@@ -1,13 +1,8 @@
-/** sidebarNav.js — auto-generated.
- * Import di AppLayout atau Sidebar component.
- * Gunakan href (bukan to) — sesuai Inertia React Link component.
- */
+// DIBUAT OTOMATIS dari MODULES setiap generate. Jangan diedit.
 
 export const navItems = [
-  { type: "link", href: "/", svg: "dashboard", text: "Dashboard" },
-
-  { type: "sublinks", svg: "accounting", text: "Accounting", links: [
-    { href: '/accounting/chart-of-accounts', svg: 'chart-of-accounts', text: 'Chart Of Accounts' },
-  ]},
-
+  { type: 'link', href: '/dashboard', svg: 'dashboard', text: 'Dashboard' },
+  { type: 'sublinks', svg: 'accounting', text: 'Accounting', links: [
+    { href: '/accounting/chart-of-accounts', svg: 'chart-of-accounts', text: 'Chart Of Account' },
+  ] },
 ]

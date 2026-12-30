@@ -12,7 +12,7 @@ export default function ResetPassword({ token, email = '' }) {
     loadRecaptcha().then(() => setRecaptchaReady(true))
   }, [])
 
-  const { data, setData, post, processing, errors } = useForm({
+  const { data, setData, post, processing, errors, transform } = useForm({
     token,
     email,
     password:              '',
@@ -25,10 +25,11 @@ export default function ResetPassword({ token, email = '' }) {
 
   const submit = async () => {
     const rcToken = await getRecaptchaToken('reset_password')
-    setData('recaptcha_token', rcToken)
-    post(route('auth.reset-password'), {
+    // setData baru berlaku di render berikutnya, jadi token disisipkan saat kirim.
+    transform((values) => ({ ...values, recaptcha_token: rcToken }))
+    post(route('password.update'), {
       onError: (errs) => {
-        const first = Object.values(errs)[0] ?? 'Failed to reset password.'
+        const first = errs.general ?? Object.values(errs)[0] ?? 'Failed to reset password.'
         setToast({ show: true, message: first, type: 'danger' })
         setTimeout(() => setToast(t => ({ ...t, show: false })), 4000)
       },

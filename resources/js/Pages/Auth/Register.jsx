@@ -12,7 +12,7 @@ export default function Register() {
     loadRecaptcha().then(() => setRecaptchaReady(true))
   }, [])
 
-  const { data, setData, post, processing, errors } = useForm({
+  const { data, setData, post, processing, errors, transform } = useForm({
     name:                  '',
     email:                 '',
     password:              '',
@@ -25,8 +25,9 @@ export default function Register() {
 
   const submit = async () => {
     const token = await getRecaptchaToken('register')
-    setData('recaptcha_token', token)
-    post(route('auth.register'), {
+    // setData baru berlaku di render berikutnya, jadi token disisipkan saat kirim.
+    transform((values) => ({ ...values, recaptcha_token: token }))
+    post(route('register.store'), {
       onError: (errs) => {
         const first = Object.values(errs)[0] ?? 'Registration failed.'
         setToast({ show: true, message: first, type: 'danger' })

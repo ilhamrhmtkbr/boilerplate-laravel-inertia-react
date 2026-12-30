@@ -1,4 +1,3 @@
-import { useState }         from 'react'
 import { useForm, Link }    from '@inertiajs/react'
 import AppLayout    from '@/Components/layouts/AppLayout'
 import CardWrapper  from '@/Components/common/CardWrapper'
@@ -7,35 +6,28 @@ import Button       from '@/Components/common/Button'
 import SectionTitle from '@/Components/common/SectionTitle'
 import Breadcrumb   from '@/Components/common/Breadcrumb'
 import Toast        from '@/Components/common/Toast'
+import useFlashToast from '@/Utils/useFlashToast'
 
 export default function Create() {
-  const { data, setData, post, processing, errors, reset } = useForm({ name: '' })
-  const [toast, setToast] = useState({ show: false, message: '', type: 'success' })
+  const { data, setData, post, processing, errors } = useForm({ name: '' })
+  const { toast, showToast, closeToast } = useFlashToast()
 
   const submit = () => {
     post(route('accounting.chart-of-accounts.store'), {
       preserveScroll: true,
-      onSuccess: () => {
-        setToast({ show: true, message: 'Chart Of Accounts created successfully!', type: 'success' })
-        reset()
-        setTimeout(() => setToast(t => ({ ...t, show: false })), 3000)
-      },
-      onError: () => {
-        setToast({ show: true, message: 'Please check the form and try again.', type: 'danger' })
-        setTimeout(() => setToast(t => ({ ...t, show: false })), 4000)
-      },
+      onError: (errs) => showToast(errs.general ?? 'Please check the form and try again.', 'danger'),
     })
   }
 
   return (
     <AppLayout>
       <div className="grid gap-[var(--xs)]">
-        <SectionTitle text="Create Chart Of Accounts" />
+        <SectionTitle text="Create Chart Of Account" />
         <Breadcrumb />
       </div>
 
       <CardWrapper>
-        <h2 className="font-medium text-[length:var(--l)]">New Chart Of Accounts</h2>
+        <h2 className="font-medium text-[length:var(--l)]">New Chart Of Account</h2>
         <p className="text-[length:var(--s)] text-link">Fill in the details to create a new record.</p>
         <hr className="my-[var(--m)]" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[var(--m)]">
@@ -49,7 +41,7 @@ export default function Create() {
           {/* TODO: tambahkan FormField untuk field spesifik entity */}
         </div>
         <div className="flex items-center gap-[var(--m)] mt-[var(--l)]">
-          <Button text="Save Chart Of Accounts" loading={processing} onClick={submit} />
+          <Button text="Save Chart Of Account" loading={processing} onClick={submit} />
           <Link href={route('accounting.chart-of-accounts.index')}>
             <Button text="Cancel" variant="primary" btnType="outline" />
           </Link>
@@ -60,7 +52,7 @@ export default function Create() {
         show={toast.show}
         message={toast.message}
         type={toast.type}
-        onClose={() => setToast(t => ({ ...t, show: false }))}
+        onClose={closeToast}
       />
     </AppLayout>
   )
